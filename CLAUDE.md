@@ -44,9 +44,17 @@ if a feature ever needs to come back.
 - Words saved by v1.0.0 also carry extra fields (definition, translation, context and others).
   They are ignored but kept. Code must not assume any field beyond `id`, `word` and `added`.
 
-## External API (free, no key)
+## External APIs (free, no key)
 - `https://api.dictionaryapi.dev/api/v2/entries/en/<word>`: English only, 404 when not found,
-  several entries per word (merged by part of speech in `fetchEntry`). Audio URLs are MP3 files on the same host.
+  several entries per word (merged by part of speech in `fetchEntry`).
+- **Audio:** the dictionary's own MP3 links (`api.dictionaryapi.dev/media/...`) are dead (404, or a
+  Cloudflare block). Each phonetic's `sourceUrl` has a Wikimedia Commons `curid`, which
+  `fetchCommonsAudio` turns into an `upload.wikimedia.org/...ogg` URL with the Commons API
+  (preferring the `uk`, then `us`, then `au` recording). Saved words with a dead link are looked up again
+  (`hasDeadAudio`).
+- **Playback** (`play` in `popup.js`): real recording first. If there is none or it fails to load,
+  the browser's speech (`speechSynthesis`, en-GB) says the word, so 🔊 is always shown.
+- Wikimedia returns 429 to scripts that request many files quickly. Don't batch-download audio.
 
 ## Style
 - 2-space indent, double quotes, semicolons, `const`/`let`, async/await.

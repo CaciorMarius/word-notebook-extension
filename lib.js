@@ -32,12 +32,19 @@ const WN = (() => {
       const data = await r.json();
       if (!Array.isArray(data)) return null;
 
-      let phonetic = "", audio = "";
+      let phonetic = "";
+      const recordings = []; // { accent, pageId } of Wikimedia Commons audio files
       const byPos = new Map(); // partOfSpeech -> definitions, merged across entries
       for (const entry of data) {
         const phonetics = entry.phonetics || [];
         if (!phonetic) phonetic = entry.phonetic || (phonetics.find(p => p.text) || {}).text || "";
-        if (!audio) audio = (phonetics.find(p => p.audio) || {}).audio || "";
+        for (const p of phonetics) {
+          // The API's own audio links (api.dictionaryapi.dev/media/...) are dead, but each one
+          // names its original file on Wikimedia Commons: sourceUrl "...index.php?curid=123".
+          const id = /[?&]curid=(\d+)/.exec(p.sourceUrl || "");
+          const accent = (/-(\w+)\.mp3$/.exec(p.audio || "") || [])[1] || "";
+          if (id && p.audio) recordings.push({ accent, pageId: id[1] });
+        }
         for (const m of entry.meanings || []) {
           const pos = m.partOfSpeech || "";
           if (!byPos.has(pos)) byPos.set(pos, []);
@@ -48,10 +55,41 @@ const WN = (() => {
         }
       }
       const meanings = [...byPos].map(([partOfSpeech, definitions]) => ({ partOfSpeech, definitions }));
+      const audio = await fetchCommonsAudio(recordings);
       return { phonetic, audio, meanings };
     } catch (e) {
       return null;
     }
+  }
+
+  // Preferred accents, in order. Recordings with other accents come after these.
+  const ACCENTS = ["uk", "us", "au"];
+
+  // Turns Commons page ids into a playable file URL (upload.wikimedia.org). Returns "" if none
+  // is found; the popup then falls back to the browser's built-in speech.
+  async function fetchCommonsAudio(recordings) {
+    if (!recordings.length) return "";
+    const rank = a => (ACCENTS.indexOf(a) + 1) || ACCENTS.length + 1;
+    const sorted = [...recordings].sort((a, b) => rank(a.accent) - rank(b.accent));
+    try {
+      const r = await fetch(
+        "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url&format=json&pageids=" +
+          sorted.map(x => x.pageId).join("|"),
+        { headers: { "Api-User-Agent": "WordNotebook/1.2 (browser extension)" } }
+      );
+      if (!r.ok) return "";
+      const pages = ((await r.json()).query || {}).pages || {};
+      for (const { pageId } of sorted) {
+        const info = pages[pageId] && pages[pageId].imageinfo && pages[pageId].imageinfo[0];
+        if (info && info.url) return info.url.split("?")[0];
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  // Audio links saved before v1.2.1 point to dictionaryapi.dev files that no longer exist.
+  function hasDeadAudio(item) {
+    return /^https:\/\/api\.dictionaryapi\.dev\/media\//.test(item.audio || "");
   }
 
   // Saves run one after another so two quick right-clicks can't overwrite each other.
@@ -106,5 +144,5 @@ const WN = (() => {
     await setWords(words.filter(w => w.id !== id));
   }
 
-  return { getWords, setWords, cleanWord, saveWord, lookUp, removeWord };
+  return { getWords, setWords, cleanWord, saveWord, lookUp, removeWord, hasDeadAudio };
 })();

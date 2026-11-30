@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Word Notebook",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Right-click any word on a web page to save it with its definitions and pronunciation.",
   "permissions": ["contextMenus", "storage", "activeTab", "scripting"],
-  "host_permissions": ["https://api.dictionaryapi.dev/*"],
+  "host_permissions": ["https://api.dictionaryapi.dev/*", "https://commons.wikimedia.org/*"],
   "background": {
     "service_worker": "background.js"
   },
