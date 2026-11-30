@@ -28,7 +28,8 @@ li.item { border-bottom: 1px solid var(--line); padding: 10px 0; }
 .icon { flex: none; cursor: pointer; font: inherit; color: var(--muted); background: none;
   border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; padding: 0; }
 .icon:hover { border-color: var(--line); background: var(--surface); }
-.del { margin-left: auto; }
+.ext { margin-left: auto; flex: none; font-size: .8rem; color: var(--accent); text-decoration: none; }
+.ext:hover { text-decoration: underline; }
 .del:hover { color: var(--danger); }
 .meaning { margin-top: 4px; }
 .pos { margin: 0; color: var(--muted); font-style: italic; }

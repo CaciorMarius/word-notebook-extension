@@ -26,6 +26,12 @@ function lookUpMissing() {
   render();
 }
 
+// Cambridge writes phrases with hyphens: "break the ice" -> /break-the-ice
+function cambridgeUrl(word) {
+  return "https://dictionary.cambridge.org/dictionary/english/" +
+    encodeURIComponent(word.toLowerCase().replace(/\s+/g, "-"));
+}
+
 function meaningsHtml(w) {
   if (!Array.isArray(w.meanings)) {
     return failed.has(w.id)
@@ -57,6 +63,7 @@ function render() {
         <span class="w">${esc(w.word)}</span>
         ${w.phonetic ? `<span class="ph">${esc(w.phonetic)}</span>` : ""}
         ${w.audio ? `<button class="icon play" data-act="play" title="Play pronunciation" aria-label="Play pronunciation of ${esc(w.word)}">🔊</button>` : ""}
+        <a class="ext" href="${esc(cambridgeUrl(w.word))}" target="_blank" rel="noopener" title="Open “${esc(w.word)}” in the Cambridge Dictionary">Cambridge ↗</a>
         <button class="icon del" data-act="delete" title="Remove “${esc(w.word)}”" aria-label="Remove ${esc(w.word)}">✕</button>
       </div>
       ${meaningsHtml(w)}
