@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Notebook</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Word <mark>notebook</mark></h1>
+      <p id="stats" class="muted"></p>
+    </div>
+    <button id="settingsBtn" class="icon" aria-expanded="false" aria-controls="settings" title="Settings">⚙</button>
+  </header>
+
+  <section id="settings" hidden>
+    <label for="lang">Translate words into</label>
+    <select id="lang"></select>
+  </section>
+
+  <form id="addForm" autocomplete="off">
+    <input id="addInput" placeholder="Add a word by typing it" aria-label="Add a word">
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search" aria-label="Search your words">
+    <div class="tabs" role="group" aria-label="Filter">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="learning" aria-pressed="false">Learning</button>
+      <button type="button" data-f="learned" aria-pressed="false">Learned</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button id="reviewBtn" class="hl" type="button">Review</button>
+    <button id="exportBtn" type="button">Export</button>
+  </div>
+
+  <ul id="list"></ul>
+
+  <section id="review" hidden>
+    <p id="rvProgress" class="muted"></p>
+    <p id="rvWord" class="big"></p>
+    <div id="rvReveal"></div>
+    <div id="rvButtons" class="row"></div>
+  </section>
+
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
