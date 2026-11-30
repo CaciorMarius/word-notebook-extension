@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Notebook</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="page">
+  <main>
+    <header>
+      <h1>Word <mark>notebook</mark></h1>
+      <p id="stats" class="muted"></p>
+    </header>
+
+    <div class="controls">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+      </select>
+    </div>
+
+    <ul id="list"></ul>
+  </main>
+
+  <script src="lib.js"></script>
+  <script src="list.js"></script>
+</body>
+</html>

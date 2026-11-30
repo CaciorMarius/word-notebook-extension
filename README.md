@@ -13,6 +13,7 @@ a pronunciation you can play, and its definitions.
 - Double-click a word (or select a short phrase), right-click, choose "Save "word" to Vocabulary".
 - A small note in the bottom-right corner confirms the save.
 - Click the toolbar icon to see your saved words. Click 🔊 to hear a word, ✕ to remove it.
+- Click "Open full list ↗" in the popup to see all words in a browser tab, sorted by date or alphabetically.
 
 ## Data
 - Definitions, phonetics and audio come from https://dictionaryapi.dev (free, English only).

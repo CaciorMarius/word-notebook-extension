@@ -16,7 +16,13 @@ if a feature ever needs to come back.
   `saveWord`, `lookUp`, `removeWord`.
   Loaded by the service worker via `importScripts("lib.js")` and by the popup via a `<script>` tag.
 - `background.js`: service worker. Context menu, save, badge (total word count), and the toast injected into pages.
-- `popup.html` / `popup.js` / `popup.css`: toolbar popup with the word list.
+- `list.js`: the word list (rendering, lookups of missing data, audio, remove). Shared by both pages below.
+  Sorting is on only when the page has a `#sort` menu; the choice is kept in `localStorage` (`wn-sort`).
+- `popup.html`: toolbar popup, newest first, with an "Open full list ↗" link to `words.html`.
+- `words.html`: full-tab view of the same list with a sort menu (newest, oldest, A → Z, Z → A).
+  It's an extension page (chrome-extension://…/words.html), because ordinary websites can't read
+  extension storage.
+- `popup.css`: styles for both pages; full-page rules are under `body.page`.
 
 ## Key rules and gotchas
 - **`lib.js` must work in both contexts** (service worker and popup page). No DOM and no `window` in it,
@@ -29,7 +35,7 @@ if a feature ever needs to come back.
   `chrome.storage.onChanged` listener redraws the list. Don't also redraw by hand after a write.
 - Always read fresh data (`WN.getWords()`) before you change it, then write the whole array back.
   `saveWord` runs saves one at a time through a promise queue. Keep it.
-- **Escape all text** with `esc()` before it goes into `innerHTML` in the popup.
+- **Escape all text** with `esc()` before it goes into `innerHTML` in `list.js`.
 - Pages like `chrome://`, the Web Store and the PDF viewer can't run injected code. `executeScript`
   calls must catch errors, and saving must still work without the toast.
 
@@ -52,7 +58,7 @@ if a feature ever needs to come back.
   `fetchCommonsAudio` turns into an `upload.wikimedia.org/...ogg` URL with the Commons API
   (preferring the `uk`, then `us`, then `au` recording). Saved words with a dead link are looked up again
   (`hasDeadAudio`).
-- **Playback** (`play` in `popup.js`): real recording first. If there is none or it fails to load,
+- **Playback** (`play` in `list.js`): real recording first. If there is none or it fails to load,
   the browser's speech (`speechSynthesis`, en-GB) says the word, so 🔊 is always shown.
 - Wikimedia returns 429 to scripts that request many files quickly. Don't batch-download audio.
 

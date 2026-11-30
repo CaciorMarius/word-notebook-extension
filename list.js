@@ -2,14 +2,38 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// The word list, shared by the toolbar popup (popup.html) and the full page (words.html).
+// The page has a #sort menu; the popup doesn't, so it always shows the newest words first.
+
 let words = [];
 const pending = new Set(); // ids being looked up right now
-const failed = new Set();  // ids whose lookup failed while this popup is open
+const failed = new Set();  // ids whose lookup failed while this page is open
+
+const SORT_KEY = "wn-sort";
+const SORTS = {
+  newest: (a, b) => b.added - a.added,
+  oldest: (a, b) => a.added - b.added,
+  az: (a, b) => a.word.localeCompare(b.word, "en", { sensitivity: "base" }),
+  za: (a, b) => b.word.localeCompare(a.word, "en", { sensitivity: "base" })
+};
+let sort = "newest";
 
 async function refresh() {
-  words = (await WN.getWords()).sort((a, b) => b.added - a.added);
+  words = (await WN.getWords()).sort(SORTS[sort]);
   render();
   lookUpMissing();
+}
+
+const sortMenu = $("sort");
+if (sortMenu) {
+  try { sort = SORTS[localStorage.getItem(SORT_KEY)] ? localStorage.getItem(SORT_KEY) : sort; } catch (e) {}
+  sortMenu.value = sort;
+  sortMenu.addEventListener("change", () => {
+    sort = sortMenu.value;
+    try { localStorage.setItem(SORT_KEY, sort); } catch (e) {}
+    words.sort(SORTS[sort]);
+    render();
+  });
 }
 
 // Words saved while offline, or before definitions were added, have no `meanings` yet.
