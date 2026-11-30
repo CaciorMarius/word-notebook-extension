@@ -1,15 +1,19 @@
 # Word Notebook — notes for Claude
 
 Chrome/Edge extension (Manifest V3). Right-click a selected word on any page to save it to a list.
-The popup shows the saved words, newest first, with a ✕ button to remove each one.
-Plain JavaScript, HTML and CSS. No build step, no npm, no dependencies, no tests, no network calls.
+The popup shows the saved words, newest first, each with phonetics, a 🔊 audio button, definitions
+grouped by part of speech (up to 3 each), and a ✕ button to remove it.
+Plain JavaScript, HTML and CSS. No build step, no npm, no dependencies, no tests.
 
-The project was deliberately simplified in v1.1.0. The earlier version (definitions, translation,
-flashcards, export, settings) is in the first git commit, if a feature ever needs to come back.
+The project was deliberately simplified in v1.1.0 and v1.2.0 added definitions back. The original
+version (translation, saved sentence, flashcards, export, settings) is in the first git commit,
+if a feature ever needs to come back.
 
 ## Files
-- `manifest.json`: permissions (`contextMenus`, `storage`, `activeTab`, `scripting`). No host permissions.
-- `lib.js`: shared `WN` module (an IIFE that defines a global). `getWords`, `setWords`, `cleanWord`, `saveWord`, `removeWord`.
+- `manifest.json`: permissions (`contextMenus`, `storage`, `activeTab`, `scripting`) and the dictionary API host.
+  Any new network host needs an entry in `host_permissions`.
+- `lib.js`: shared `WN` module (an IIFE that defines a global). `getWords`, `setWords`, `cleanWord`,
+  `saveWord`, `lookUp`, `removeWord`.
   Loaded by the service worker via `importScripts("lib.js")` and by the popup via a `<script>` tag.
 - `background.js`: service worker. Context menu, save, badge (total word count), and the toast injected into pages.
 - `popup.html` / `popup.js` / `popup.css`: toolbar popup with the word list.
@@ -30,9 +34,19 @@ flashcards, export, settings) is in the first git commit, if a feature ever need
   calls must catch errors, and saving must still work without the toast.
 
 ## Data model (`chrome.storage.local`)
-- `words`: array of `{ id, word, added }`. `added` is a ms timestamp; `id` is a random base36 string.
+- `words`: array of `{ id, word, added, phonetic, audio, meanings }`.
+  `added` is a ms timestamp; `id` is a random base36 string.
+  `meanings` is `[{ partOfSpeech, definitions: [string] }]`.
+- **`meanings` missing means "not looked up yet"** (saved offline, the API failed, or saved by an
+  older version). The popup looks these words up each time it opens (`lookUpMissing`).
+  `meanings: []` means the dictionary has no entry, and the word is not retried.
+  `fetchEntry` returns `null` for a failed request and an empty result for a 404. Keep that difference.
 - Words saved by v1.0.0 also carry extra fields (definition, translation, context and others).
   They are ignored but kept. Code must not assume any field beyond `id`, `word` and `added`.
+
+## External API (free, no key)
+- `https://api.dictionaryapi.dev/api/v2/entries/en/<word>`: English only, 404 when not found,
+  several entries per word (merged by part of speech in `fetchEntry`). Audio URLs are MP3 files on the same host.
 
 ## Style
 - 2-space indent, double quotes, semicolons, `const`/`let`, async/await.

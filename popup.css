@@ -12,7 +12,7 @@
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; width: 320px; max-height: 580px; overflow-y: auto; padding: 16px;
+body { margin: 0; width: 380px; max-height: 580px; overflow-y: auto; padding: 16px;
   background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); }
 header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 h1 { font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; margin: 0; }
@@ -20,11 +20,19 @@ h1 mark { background: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 
 .muted { color: var(--muted); margin: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 ul { list-style: none; margin: 0; padding: 0; }
-li.item { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  border-bottom: 1px solid var(--line); padding: 8px 0; }
-.w { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; word-break: break-word;
+li.item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.top { display: flex; align-items: center; gap: 8px; }
+.w { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; word-break: break-word;
   background: linear-gradient(transparent 55%, var(--hl) 55%, var(--hl) 92%, transparent 92%); padding: 0 3px; }
-.del { flex: none; cursor: pointer; font: inherit; color: var(--muted); background: none;
-  border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; }
-.del:hover { color: var(--danger); border-color: var(--line); background: var(--surface); }
+.ph { color: var(--muted); }
+.icon { flex: none; cursor: pointer; font: inherit; color: var(--muted); background: none;
+  border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; padding: 0; }
+.icon:hover { border-color: var(--line); background: var(--surface); }
+.del { margin-left: auto; }
+.del:hover { color: var(--danger); }
+.meaning { margin-top: 4px; }
+.pos { margin: 0; color: var(--muted); font-style: italic; }
+.meaning ol { margin: 2px 0 0; padding-left: 20px; }
+.meaning li { margin: 1px 0; }
+.note { margin: 4px 0 0; color: var(--muted); font-style: italic; }
 .empty { color: var(--muted); padding: 20px 0; }

@@ -2,9 +2,45 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-async function render() {
-  const words = (await WN.getWords()).sort((a, b) => b.added - a.added);
+let words = [];
+const pending = new Set(); // ids being looked up right now
+const failed = new Set();  // ids whose lookup failed while this popup is open
 
+async function refresh() {
+  words = (await WN.getWords()).sort((a, b) => b.added - a.added);
+  render();
+  lookUpMissing();
+}
+
+// Words saved while offline, or before definitions were added, have no `meanings` yet.
+function lookUpMissing() {
+  for (const w of words) {
+    if (Array.isArray(w.meanings) || pending.has(w.id) || failed.has(w.id)) continue;
+    pending.add(w.id);
+    WN.lookUp(w.id, w.word).then(ok => {
+      pending.delete(w.id);
+      if (!ok) { failed.add(w.id); render(); }
+      // On success the storage listener redraws the list.
+    });
+  }
+  render();
+}
+
+function meaningsHtml(w) {
+  if (!Array.isArray(w.meanings)) {
+    return failed.has(w.id)
+      ? `<p class="note">Couldn’t reach the dictionary. It will try again next time you open this.</p>`
+      : `<p class="note">Looking up…</p>`;
+  }
+  if (!w.meanings.length) return `<p class="note">No definition found.</p>`;
+  return w.meanings.map(m => `
+    <div class="meaning">
+      ${m.partOfSpeech ? `<p class="pos">${esc(m.partOfSpeech)}</p>` : ""}
+      <ol>${m.definitions.map(d => `<li>${esc(d)}</li>`).join("")}</ol>
+    </div>`).join("");
+}
+
+function render() {
   $("stats").textContent = words.length
     ? `${words.length} word${words.length === 1 ? "" : "s"}`
     : "";
@@ -17,20 +53,33 @@ async function render() {
 
   $("list").innerHTML = words.map(w => `
     <li class="item" data-id="${esc(w.id)}">
-      <span class="w">${esc(w.word)}</span>
-      <button class="del" data-act="delete" title="Remove “${esc(w.word)}”" aria-label="Remove ${esc(w.word)}">✕</button>
+      <div class="top">
+        <span class="w">${esc(w.word)}</span>
+        ${w.phonetic ? `<span class="ph">${esc(w.phonetic)}</span>` : ""}
+        ${w.audio ? `<button class="icon play" data-act="play" title="Play pronunciation" aria-label="Play pronunciation of ${esc(w.word)}">🔊</button>` : ""}
+        <button class="icon del" data-act="delete" title="Remove “${esc(w.word)}”" aria-label="Remove ${esc(w.word)}">✕</button>
+      </div>
+      ${meaningsHtml(w)}
     </li>`).join("");
 }
 
 $("list").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-act='delete']");
+  const btn = e.target.closest("button[data-act]");
   if (!btn) return;
-  // The storage listener below redraws the list after the removal.
-  WN.removeWord(btn.closest("li").dataset.id);
+  const id = btn.closest("li.item").dataset.id;
+  const w = words.find(x => x.id === id);
+  if (!w) return;
+
+  if (btn.dataset.act === "play") {
+    new Audio(w.audio).play().catch(() => {});
+  } else if (btn.dataset.act === "delete") {
+    // The storage listener below redraws the list after the removal.
+    WN.removeWord(id);
+  }
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.words) render();
+  if (area === "local" && changes.words) refresh();
 });
 
-render();
+refresh();
