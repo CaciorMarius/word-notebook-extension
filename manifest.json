@@ -1,13 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Word Notebook",
-  "version": "1.0.0",
-  "description": "Right-click any word on a web page to save it with its definition, translation and an example sentence.",
+  "version": "1.1.0",
+  "description": "Right-click any word on a web page to save it to your word list.",
   "permissions": ["contextMenus", "storage", "activeTab", "scripting"],
-  "host_permissions": [
-    "https://api.dictionaryapi.dev/*",
-    "https://api.mymemory.translated.net/*"
-  ],
   "background": {
     "service_worker": "background.js"
   },
